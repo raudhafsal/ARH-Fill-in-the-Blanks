@@ -137,6 +137,8 @@ export function PosClient({
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
   const [discountDialogOpen, setDiscountDialogOpen] = useState(false);
   const [heldDialogOpen, setHeldDialogOpen] = useState(false);
+  const [holdNameOpen, setHoldNameOpen] = useState(false);
+  const [holdName, setHoldName] = useState("");
   const [ordersDialogOpen, setOrdersDialogOpen] = useState(false);
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [processingPayment, setProcessingPayment] = useState(false);
@@ -322,14 +324,23 @@ export function PosClient({
 
   function handleHold() {
     if (activeTab.cart.length === 0) return;
+    setHoldName("");
+    setHoldNameOpen(true);
+  }
+
+  function confirmHold() {
+    if (activeTab.cart.length === 0) return;
+    const name = holdName.trim();
     holdOrder(profile.id, {
       cart: activeTab.cart,
       orderType: activeTab.orderType,
       orderNotes: activeTab.orderNotes,
       customerId: null,
-      customerName: null,
+      customerName: name || null,
       orderDiscount: activeTab.orderDiscount,
     });
+    setHoldNameOpen(false);
+    setHoldName("");
     setHeldOrders(listHeldOrders(profile.id));
     closeTab(activeTab.id);
     toast.success("Order held. Resume it anytime from Held orders.");
@@ -485,7 +496,8 @@ export function PosClient({
     onHoldOrder: handleHold,
     onOpenDiscount: () => setDiscountDialogOpen(true),
     onEscape: () => {
-      if (paymentDialogOpen) setPaymentDialogOpen(false);
+      if (holdNameOpen) setHoldNameOpen(false);
+      else if (paymentDialogOpen) setPaymentDialogOpen(false);
       else if (discountDialogOpen) setDiscountDialogOpen(false);
       else if (heldDialogOpen) setHeldDialogOpen(false);
       else if (ordersDialogOpen) setOrdersDialogOpen(false);
@@ -630,6 +642,35 @@ export function PosClient({
         maxDiscountPercent={maxDiscountPercent}
         onSave={(d) => patchActiveTab({ orderDiscount: d })}
       />
+
+      <Dialog open={holdNameOpen} onOpenChange={setHoldNameOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Hold order</DialogTitle>
+          </DialogHeader>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              confirmHold();
+            }}
+          >
+            <Input
+              autoFocus
+              value={holdName}
+              onChange={(e) => setHoldName(e.target.value)}
+              placeholder="Name to identify this order (optional)"
+              maxLength={40}
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setHoldNameOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">Hold</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <HeldOrdersDialog
         open={heldDialogOpen}

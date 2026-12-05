@@ -41,11 +41,11 @@ export function HeldOrdersDialog({
                 <li key={order.id} className="rounded-lg border p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
+                      {order.customerName && <p className="text-base font-semibold">{order.customerName}</p>}
                       <p className="text-sm font-medium">
                         {order.cart.length} item{order.cart.length === 1 ? "" : "s"} · {formatMVR(totals.total)}
                       </p>
                       <p className="text-xs text-muted-foreground">Held at {formatMaldivesTime(order.heldAt)}</p>
-                      {order.customerName && <p className="text-xs text-muted-foreground">Customer: {order.customerName}</p>}
                     </div>
                   </div>
                   <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
