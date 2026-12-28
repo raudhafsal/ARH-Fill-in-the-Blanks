@@ -159,8 +159,23 @@ export function PosClient({
   }, [searchInput]);
 
   useEffect(() => {
-    setHeldOrders(listHeldOrders(profile.id));
-  }, [profile.id, heldDialogOpen]);
+    let cancelled = false;
+    listHeldOrders(profile.id, profile.full_name).then((rows) => {
+      if (!cancelled) setHeldOrders(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.id, profile.full_name, heldDialogOpen]);
+
+  // Pick up bills held on another device when this one comes back into focus.
+  useEffect(() => {
+    function refresh() {
+      listHeldOrders(profile.id, profile.full_name).then(setHeldOrders);
+    }
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [profile.id, profile.full_name]);
 
   // Retry any offline-queued sales on load, when the browser comes back online, and on focus.
   useEffect(() => {
@@ -328,10 +343,11 @@ export function PosClient({
     setHoldNameOpen(true);
   }
 
-  function confirmHold() {
+  async function confirmHold() {
     if (activeTab.cart.length === 0) return;
     const name = holdName.trim();
-    holdOrder(profile.id, {
+    const tabId = activeTab.id;
+    await holdOrder(profile.id, profile.full_name, {
       cart: activeTab.cart,
       orderType: activeTab.orderType,
       orderNotes: activeTab.orderNotes,
@@ -341,12 +357,12 @@ export function PosClient({
     });
     setHoldNameOpen(false);
     setHoldName("");
-    setHeldOrders(listHeldOrders(profile.id));
-    closeTab(activeTab.id);
+    setHeldOrders(await listHeldOrders(profile.id, profile.full_name));
+    closeTab(tabId);
     toast.success("Order held. Resume it anytime from Held orders.");
   }
 
-  function handleResumeHeld(order: HeldOrder) {
+  async function handleResumeHeld(order: HeldOrder) {
     const resumed: Partial<OrderTab> = {
       cart: order.cart,
       orderType: order.orderType,
@@ -360,14 +376,14 @@ export function PosClient({
       setTabs((prev) => [...prev, tab]);
       setActiveTabId(tab.id);
     }
-    discardHeldOrder(profile.id, order.id);
-    setHeldOrders(listHeldOrders(profile.id));
     setHeldDialogOpen(false);
+    await discardHeldOrder(profile.id, order.id);
+    setHeldOrders(await listHeldOrders(profile.id, profile.full_name));
   }
 
-  function handleDiscardHeld(order: HeldOrder) {
-    discardHeldOrder(profile.id, order.id);
-    setHeldOrders(listHeldOrders(profile.id));
+  async function handleDiscardHeld(order: HeldOrder) {
+    await discardHeldOrder(profile.id, order.id);
+    setHeldOrders(await listHeldOrders(profile.id, profile.full_name));
   }
 
   const totals = computeCartTotals(cart, orderDiscount, taxSettings);

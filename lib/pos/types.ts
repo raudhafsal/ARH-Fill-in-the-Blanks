@@ -154,4 +154,5 @@ export interface HeldOrder {
   customerId: string | null;
   customerName: string | null;
   orderDiscount: OrderDiscount;
+  heldByName?: string | null;
 }

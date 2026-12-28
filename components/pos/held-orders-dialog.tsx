@@ -29,7 +29,7 @@ export function HeldOrdersDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Held orders</DialogTitle>
-          <DialogDescription>Draft orders saved on this device, before payment.</DialogDescription>
+          <DialogDescription>Orders saved before payment. Visible on every device for 7 days.</DialogDescription>
         </DialogHeader>
         {heldOrders.length === 0 ? (
           <EmptyState icon={Inbox} title="No held orders" description="Use “Hold” on the POS screen to save a cart for later." className="border-none py-8" />
@@ -45,7 +45,7 @@ export function HeldOrdersDialog({
                       <p className="text-sm font-medium">
                         {order.cart.length} item{order.cart.length === 1 ? "" : "s"} · {formatMVR(totals.total)}
                       </p>
-                      <p className="text-xs text-muted-foreground">Held at {formatMaldivesTime(order.heldAt)}</p>
+                      <p className="text-xs text-muted-foreground">Held at {formatMaldivesTime(order.heldAt)}{order.heldByName ? ` by ${order.heldByName}` : ""}</p>
                     </div>
                   </div>
                   <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
