@@ -17,6 +17,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Plus, Trash2, Loader2, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { formatMVR, round2 } from "@/lib/utils";
+import { PoInvoiceAttachment } from "@/components/shared/po-invoice-attachment";
+import { PO_INVOICE_ACCEPT, uploadPoInvoice } from "@/lib/po-invoice";
 
 const quickSupplierSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(150),
@@ -95,6 +97,7 @@ export function PurchaseForm({
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [newInvoiceFile, setNewInvoiceFile] = useState<File | null>(null);
 
   const [supplierDialogOpen, setSupplierDialogOpen] = useState(false);
   const [supplierForm, setSupplierForm] = useState({ name: "", phone: "", email: "" });
@@ -278,6 +281,15 @@ export function PurchaseForm({
         purchaseId = data.id;
       }
 
+      let invoiceUploadFailed = false;
+      if (mode !== "edit" && newInvoiceFile && purchaseId) {
+        try {
+          await uploadPoInvoice(supabase, purchaseId, newInvoiceFile);
+        } catch {
+          invoiceUploadFailed = true;
+        }
+      }
+
       const itemsPayload = validLines.map((l) => {
         const idx = lines.indexOf(l);
         return {
@@ -295,6 +307,7 @@ export function PurchaseForm({
       if (itemsError) throw itemsError;
 
       toast.success(mode === "edit" ? "Purchase updated." : "Purchase created as draft.");
+      if (invoiceUploadFailed) toast.error("The purchase was saved, but the invoice file couldn't be uploaded. Open the PO to attach it again.");
       router.push("/purchases");
       router.refresh();
     } catch {
@@ -359,12 +372,32 @@ export function PurchaseForm({
               <Input id="pur-date" type="date" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} />
               {errors.purchase_date && <p className="text-sm text-destructive">{errors.purchase_date}</p>}
             </div>
+            {mode !== "edit" && (
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="inv-file">Supplier invoice file (optional)</Label>
+                <Input
+                  id="inv-file"
+                  type="file"
+                  accept={PO_INVOICE_ACCEPT}
+                  onChange={(e) => setNewInvoiceFile(e.target.files?.[0] ?? null)}
+                />
+                <p className="text-xs text-muted-foreground">PDF or photo, up to 10 MB. You can also attach it later from the PO page.</p>
+              </div>
+            )}
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="pur-notes">Notes</Label>
               <Textarea id="pur-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
           </CardContent>
         </Card>
+
+        {mode === "edit" && existingPurchase && (
+          <PoInvoiceAttachment
+            purchaseId={existingPurchase.id}
+            filePath={existingPurchase.invoice_file_path ?? null}
+            fileName={existingPurchase.invoice_file_name ?? null}
+          />
+        )}
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">

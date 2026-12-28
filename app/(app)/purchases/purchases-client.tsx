@@ -13,9 +13,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { Truck, Plus, Check, X, Loader2, Eye } from "lucide-react";
+import { Truck, Plus, Check, X, Loader2, Eye, Paperclip } from "lucide-react";
 import { toast } from "sonner";
 import { formatMVR, formatMaldivesDate } from "@/lib/utils";
+import { openPoInvoice } from "@/lib/po-invoice";
 
 export type PurchaseRow = Purchase & { supplier: { name: string } | null };
 
@@ -125,6 +126,7 @@ export function PurchasesClient({ initialPurchases }: { initialPurchases: Purcha
                     <TableHead>Date</TableHead>
                     <TableHead>Supplier</TableHead>
                     <TableHead>Supplier invoice</TableHead>
+                    <TableHead>Invoice file</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Payment</TableHead>
                     <TableHead className="text-right">Total</TableHead>
@@ -142,6 +144,29 @@ export function PurchasesClient({ initialPurchases }: { initialPurchases: Purcha
                         </Link>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">{p.invoice_number ?? "—"}</TableCell>
+                      <TableCell>
+                        {p.invoice_file_path ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="gap-1 text-success"
+                            onClick={async () => {
+                              try {
+                                await openPoInvoice(supabase, p.invoice_file_path!);
+                              } catch {
+                                toast.error("Couldn't open the invoice.");
+                              }
+                            }}
+                          >
+                            <Paperclip className="h-3.5 w-3.5" />
+                            View
+                          </Button>
+                        ) : (
+                          <Link href={`/purchases/${p.id}`} className="text-xs text-muted-foreground hover:underline">
+                            Missing
+                          </Link>
+                        )}
+                      </TableCell>
                       <TableCell>
                         <Badge variant={statusVariant[p.status]} className="capitalize">
                           {p.status}

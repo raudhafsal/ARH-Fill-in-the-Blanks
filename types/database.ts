@@ -231,6 +231,8 @@ export interface Purchase {
   supplier_id: string | null;
   po_number: string;
   invoice_number: string | null;
+  invoice_file_path: string | null;
+  invoice_file_name: string | null;
   purchase_date: string;
   status: PurchaseStatus;
   payment_status: PurchasePaymentStatus;

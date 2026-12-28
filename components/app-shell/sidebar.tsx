@@ -63,7 +63,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
     <aside className="hidden w-60 shrink-0 flex-col border-r bg-card md:flex">
       <div className="flex h-16 items-center gap-2 border-b px-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-mark.png" alt="" className="h-9 w-9 shrink-0 rounded-lg object-contain" />
+        <img src="/brand/logo-mark.png" alt="" className="h-9 w-9 shrink-0 rounded-full object-contain" />
         <div className="leading-tight">
           <p className="text-sm font-semibold">ARH Fill in the Blanks</p>
           <p className="text-xs text-muted-foreground">Point of Sale</p>

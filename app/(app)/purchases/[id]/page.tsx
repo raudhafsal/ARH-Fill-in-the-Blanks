@@ -13,6 +13,7 @@ import { ArrowLeft } from "lucide-react";
 import { formatMVR, formatMaldivesDate, formatMaldivesDateTime } from "@/lib/utils";
 import { PrintButton } from "@/components/shared/print-button";
 import { ExportPdfButton } from "@/components/shared/export-pdf-button";
+import { PoInvoiceAttachment } from "@/components/shared/po-invoice-attachment";
 
 export const dynamic = "force-dynamic";
 
@@ -109,6 +110,8 @@ export default async function PurchaseDetailPage({ params }: { params: { id: str
               )}
             </CardContent>
           </Card>
+
+          <PoInvoiceAttachment purchaseId={purchase.id} filePath={purchase.invoice_file_path} fileName={purchase.invoice_file_name} />
 
           <Card>
             <CardHeader>

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/auth";
 import { round2 } from "@/lib/utils";
-import { StatementClient, type StatementLine } from "./statement-client";
+import { StatementClient, type StatementLine, type StatementBill } from "./statement-client";
 
 export const dynamic = "force-dynamic";
 
@@ -24,10 +24,19 @@ export default async function CustomerStatementPage({ params }: { params: { id: 
   if (!customer || !business) notFound();
 
   const lines: Omit<StatementLine, "balance">[] = [];
+  const rawBills: { id: string; date: string; ref: string; description: string; total: number; refunded: number }[] = [];
   for (const o of (orders ?? []) as any[]) {
     const isCredit = (o.payments ?? []).some((p: any) => String(p.payment_method?.code ?? "").startsWith("credit"));
     if (!isCredit) continue;
     const items = (o.order_items ?? []).map((i: any) => `${Number(i.quantity)} × ${i.product_name}`).join(", ");
+    rawBills.push({
+      id: o.id,
+      date: o.created_at,
+      ref: o.order_number,
+      description: items || "Credit sale",
+      total: Number(o.total),
+      refunded: round2((o.refunds ?? []).reduce((s: number, r: any) => s + Number(r.refund_amount), 0)),
+    });
     lines.push({ date: o.created_at, ref: o.order_number, description: items || "Credit sale", charge: Number(o.total), credit: 0 });
     for (const r of o.refunds ?? []) {
       lines.push({ date: r.created_at, ref: o.order_number, description: `Refund${r.reason ? ` — ${r.reason}` : ""}`, charge: 0, credit: Number(r.refund_amount) });
@@ -49,5 +58,15 @@ export default async function CustomerStatementPage({ params }: { params: { id: 
     return { ...l, balance: running };
   });
 
-  return <StatementClient customer={customer} business={business} lines={ledger} generatedAt={new Date().toISOString()} />;
+  // Payments are lump sums, not tied to one bill, so they are applied to the oldest bills first.
+  let pool = round2(((settlements ?? []) as any[]).reduce((sum, s) => sum + Number(s.amount), 0));
+  const bills: StatementBill[] = rawBills.map((b) => {
+    const net = round2(b.total - b.refunded);
+    const applied = round2(Math.min(Math.max(net, 0), pool));
+    pool = round2(pool - applied);
+    const due = round2(net - applied);
+    return { ...b, net, paid: applied, due, status: due <= 0.005 ? "paid" : applied > 0.005 ? "partial" : "unpaid" };
+  });
+
+  return <StatementClient customer={customer} business={business} lines={ledger} bills={bills} generatedAt={new Date().toISOString()} />;
 }

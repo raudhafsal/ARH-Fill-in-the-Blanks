@@ -37,7 +37,7 @@ export function Header({ profile }: { profile: Profile }) {
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-card/95 px-4 backdrop-blur">
       <div className="flex min-w-0 items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-mark.png" alt="" className="hidden h-9 w-9 shrink-0 rounded-lg object-contain md:block" />
+        <img src="/brand/logo-mark.png" alt="" className="hidden h-9 w-9 shrink-0 rounded-full object-contain md:block" />
 
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold leading-tight">ARH Fill in the Blanks</p>
