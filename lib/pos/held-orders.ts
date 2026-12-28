@@ -9,7 +9,7 @@ import type { HeldOrder } from "./types";
  * order is kept in this browser instead and moved to the database the next time it loads.
  */
 
-const MAX_AGE_DAYS = 7;
+const MAX_AGE_DAYS = 30;
 
 function localKey(cashierId: string): string {
   return `arh_pos_held_orders_${cashierId}`;

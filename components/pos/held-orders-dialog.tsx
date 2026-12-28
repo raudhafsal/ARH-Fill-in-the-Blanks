@@ -29,7 +29,7 @@ export function HeldOrdersDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Held orders</DialogTitle>
-          <DialogDescription>Orders saved before payment. Visible on every device for 7 days.</DialogDescription>
+          <DialogDescription>Orders saved before payment. Visible on every device for 30 days.</DialogDescription>
         </DialogHeader>
         {heldOrders.length === 0 ? (
           <EmptyState icon={Inbox} title="No held orders" description="Use “Hold” on the POS screen to save a cart for later." className="border-none py-8" />
