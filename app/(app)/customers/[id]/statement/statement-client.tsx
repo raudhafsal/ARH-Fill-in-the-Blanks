@@ -176,7 +176,7 @@ export function StatementClient({
             <p className="text-sm text-neutral-600">{[business.phone, business.email].filter(Boolean).join(" · ")}</p>
           </div>
           <div className="text-right">
-            <p className="text-lg font-bold uppercase tracking-wide">{showSelected ? "Credit bill — selected bills" : "Credit bill"}</p>
+            <p className="text-lg font-bold uppercase tracking-wide">{showSelected ? "Unpaid bills" : "Credit bill"}</p>
             <p className="text-sm text-neutral-600">Statement date: {formatMaldivesDate(generatedAt)}</p>
           </div>
         </div>
