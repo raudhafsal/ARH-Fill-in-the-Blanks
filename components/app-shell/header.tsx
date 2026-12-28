@@ -17,12 +17,12 @@ import { LiveClock } from "./live-clock";
 import { NotificationBell } from "./notification-bell";
 import { OfflineIndicator } from "./offline-indicator";
 import { useTheme } from "@/components/theme-provider";
-import { Moon, Sun, Monitor, LogOut, User, KeyRound } from "lucide-react";
+import { Moon, Sun, Monitor, LogOut, User, KeyRound, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 export function Header({ profile }: { profile: Profile }) {
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, glass, setGlass } = useTheme();
 
   async function handleLogout() {
     const supabase = createClient();
@@ -60,6 +60,8 @@ export function Header({ profile }: { profile: Profile }) {
             <DropdownMenuItem onClick={() => setTheme("light")}><Sun className="h-4 w-4" /> Light</DropdownMenuItem>
             <DropdownMenuItem onClick={() => setTheme("dark")}><Moon className="h-4 w-4" /> Dark</DropdownMenuItem>
             <DropdownMenuItem onClick={() => setTheme("system")}><Monitor className="h-4 w-4" /> System</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => setGlass(!glass)}><Sparkles className="h-4 w-4" /> Glass look: {glass ? "On" : "Off"}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 

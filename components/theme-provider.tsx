@@ -7,12 +7,33 @@ type Theme = "light" | "dark" | "system";
 interface ThemeContextValue {
   theme: Theme;
   setTheme: (t: Theme) => void;
+  glass: boolean;
+  setGlass: (on: boolean) => void;
 }
 
 const ThemeContext = React.createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = React.useState<Theme>("system");
+  const [glass, setGlassState] = React.useState(true);
+
+  React.useEffect(() => {
+    const stored = typeof window !== "undefined" ? localStorage.getItem("arh-pos-glass") : null;
+    if (stored === "off") setGlassState(false);
+  }, []);
+
+  React.useEffect(() => {
+    document.documentElement.dataset.glass = glass ? "on" : "off";
+  }, [glass]);
+
+  const setGlass = (on: boolean) => {
+    setGlassState(on);
+    try {
+      localStorage.setItem("arh-pos-glass", on ? "on" : "off");
+    } catch {
+      // ignore
+    }
+  };
 
   React.useEffect(() => {
     const stored = (typeof window !== "undefined" && (localStorage.getItem("arh-pos-theme") as Theme)) || "system";
@@ -43,7 +64,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ theme, setTheme, glass, setGlass }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

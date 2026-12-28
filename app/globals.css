@@ -157,3 +157,208 @@
   width: 80mm;
   font-size: 11px;
 }
+
+/* ==========================================================================
+   Liquid Glass look (on by default; switch off from the theme menu in the header).
+   Everything is driven by selectors on the existing Tailwind classes, so pages
+   keep their markup. Heavy blur is used only on large surfaces; tiles, inputs
+   and buttons are translucent only, to stay fast on tablets and phones.
+   ========================================================================== */
+html[data-glass="on"] {
+  --radius: 1rem;
+  --border: 230 25% 50% / 0.16;
+  --input: 230 25% 50% / 0.22;
+  --glass-fill: rgba(255, 255, 255, 0.42);
+  --glass-fill-strong: rgba(255, 255, 255, 0.88);
+  --glass-control: rgba(255, 255, 255, 0.5);
+  --glass-soft: rgba(90, 90, 130, 0.09);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 10px 34px rgba(40, 30, 90, 0.13), 0 2px 6px rgba(40, 30, 90, 0.06);
+  --glass-hl: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.25), inset 0 0 18px rgba(255, 255, 255, 0.14);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 40%);
+}
+html[data-glass="on"].dark {
+  --border: 0 0% 100% / 0.12;
+  --input: 0 0% 100% / 0.18;
+  --glass-fill: rgba(255, 255, 255, 0.07);
+  --glass-fill-strong: rgba(34, 30, 58, 0.88);
+  --glass-control: rgba(255, 255, 255, 0.08);
+  --glass-soft: rgba(255, 255, 255, 0.08);
+  --glass-edge: rgba(255, 255, 255, 0.2);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --glass-hl: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(255, 255, 255, 0.06), inset 0 0 18px rgba(255, 255, 255, 0.04);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 40%);
+}
+
+/* Soft coloured backdrop that the glass sits on (cheap radial gradients, no blur filters). */
+html[data-glass="on"] body {
+  background-color: #ece8ff;
+  background-image: none;
+}
+html[data-glass="on"].dark body {
+  background-color: #120f24;
+}
+html[data-glass="on"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 520px at 6% 0%, rgba(168, 148, 255, 0.85), transparent 70%),
+    radial-gradient(520px 480px at 100% 18%, rgba(255, 170, 130, 0.7), transparent 70%),
+    radial-gradient(680px 560px at 46% 108%, rgba(110, 205, 255, 0.8), transparent 70%),
+    radial-gradient(320px 300px at 52% 10%, rgba(255, 150, 205, 0.5), transparent 70%),
+    radial-gradient(340px 320px at 82% 86%, rgba(255, 226, 120, 0.55), transparent 70%);
+}
+html[data-glass="on"].dark body::before {
+  background:
+    radial-gradient(620px 520px at 6% 0%, rgba(92, 64, 214, 0.6), transparent 70%),
+    radial-gradient(520px 480px at 100% 18%, rgba(168, 67, 42, 0.42), transparent 70%),
+    radial-gradient(680px 560px at 46% 108%, rgba(26, 122, 168, 0.5), transparent 70%),
+    radial-gradient(320px 300px at 52% 10%, rgba(160, 40, 122, 0.3), transparent 70%);
+}
+
+/* Large surfaces: cards, sidebar, header, cart panel, bottom nav, tiles. */
+html[data-glass="on"] :is([class~="bg-card"], [class*="bg-card/"]) {
+  background-color: var(--glass-fill);
+  background-image: var(--glass-sheen);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow), var(--glass-hl);
+}
+html[data-glass="on"] :is(aside, header, nav)[class~="bg-card"],
+html[data-glass="on"] :is(aside, header, nav)[class*="bg-card/"],
+html[data-glass="on"] .card-surface,
+html[data-glass="on"] :is(div)[class~="bg-card"]:not(.pos-tap) {
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+}
+html[data-glass="on"] [class~="rounded-xl"] {
+  border-radius: 1.5rem;
+}
+html[data-glass="on"] aside[class~="bg-card"] {
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  border-radius: 1.75rem;
+  border-width: 1px;
+  min-height: calc(100vh - 1.5rem);
+}
+html[data-glass="on"] header[class~="sticky"] {
+  margin: 0.75rem 0.75rem 0;
+  border-radius: 999px;
+  border-width: 1px;
+  top: 0.75rem;
+}
+html[data-glass="on"] nav[class~="fixed"][class~="bg-card"] {
+  margin: 0 0.5rem 0.5rem;
+  border-radius: 1.5rem;
+  border-width: 1px;
+}
+
+/* Floating layers: dialogs, dropdowns, select lists, mobile sheets. */
+html[data-glass="on"] :is([role="dialog"], [role="menu"], [role="listbox"], [class~="bg-popover"]) {
+  background-color: var(--glass-fill-strong);
+  background-image: var(--glass-sheen);
+  border-color: var(--glass-edge);
+  box-shadow: 0 24px 70px rgba(30, 20, 80, 0.28), var(--glass-hl);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+}
+html[data-glass="on"] [role="dialog"] {
+  border-radius: 1.75rem;
+}
+html[data-glass="on"] [class*="bg-black/"][class~="fixed"] {
+  background-color: rgba(20, 16, 44, 0.32);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Controls: inputs, selects, outline buttons, tab pills. */
+html[data-glass="on"] :is(input, textarea, select, button)[class~="bg-background"],
+html[data-glass="on"] [class~="border-input"][class~="bg-background"] {
+  background-color: var(--glass-control);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+html[data-glass="on"] [role="dialog"] :is(input, textarea, select, button)[class~="bg-background"] {
+  background-color: var(--glass-control);
+}
+html[data-glass="on"] [role="switch"] > span {
+  background-color: #fff;
+}
+html[data-glass="on"] [role="tab"][data-state="active"] {
+  background-color: var(--glass-fill-strong);
+  box-shadow: var(--glass-hl), 0 4px 12px rgba(40, 30, 90, 0.1);
+}
+html[data-glass="on"] [role="tablist"] {
+  background-color: var(--glass-soft);
+  border-radius: 999px;
+}
+html[data-glass="on"] [role="tab"] {
+  border-radius: 999px;
+}
+
+/* Soft fills used for chips, hovers and striped rows. */
+html[data-glass="on"] :is([class~="bg-muted"], [class*="bg-muted/"], [class~="bg-secondary"], [class~="bg-accent"]) {
+  background-color: var(--glass-soft);
+}
+html[data-glass="on"] :is(.hover\:bg-accent:hover, .hover\:bg-muted\/50:hover) {
+  background-color: var(--glass-soft);
+}
+
+/* Buttons are pills; primary buttons get a glossy edge. */
+html[data-glass="on"] .pos-tap.inline-flex {
+  border-radius: 999px;
+}
+html[data-glass="on"] :is([class~="bg-primary"]) {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 6px rgba(255, 255, 255, 0.1);
+}
+html[data-glass="on"].dark [class~="bg-primary"] {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.7);
+}
+html[data-glass="on"] aside nav a,
+html[data-glass="on"] aside nav button {
+  border-radius: 999px;
+}
+
+/* Tables sit on glass cards: lighter lines. */
+html[data-glass="on"] table thead tr {
+  background: transparent;
+}
+
+/* POS product tiles lift on hover. */
+html[data-glass="on"] button.pos-tap[class~="bg-card"] {
+  border-radius: 1.5rem;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+html[data-glass="on"] button.pos-tap[class~="bg-card"]:hover {
+  transform: translateY(-2px);
+  background-color: var(--glass-fill-strong);
+}
+
+/* Fall back to plain surfaces where blur isn't wanted or available. */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-glass="on"] * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html[data-glass="on"] {
+    --glass-fill: rgba(255, 255, 255, 0.92);
+  }
+  html[data-glass="on"].dark {
+    --glass-fill: rgba(34, 30, 58, 0.95);
+  }
+}
+
+/* Printing is always plain black on white. */
+@media print {
+  html[data-glass] body,
+  html[data-glass].dark body {
+    background: #fff !important;
+  }
+  html[data-glass] body::before {
+    display: none !important;
+  }
+  html[data-glass] * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
